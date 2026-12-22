@@ -7,6 +7,20 @@ Each folder contains the source code for the tutorial at the specific stage. The
 - [apply-brand-color](https://sendbird.com/docs/chat/uikit/v3/react/tutorial/apply-brand-color)
 - [integrate-with-existing-app](https://sendbird.com/docs/chat/uikit/v3/react/tutorial/integrate-with-existing-app)
 
+## Allow the tutorials to connect
+New Sendbird applications block the following by default. These tutorials need them, so turn them on in a **test application**.
+
+In the [Sendbird Dashboard](https://dashboard.sendbird.com), select your application, go to **Settings > Application > Security**, and change:
+
+1. **Access token permission**: select **Read & Write**, so the tutorials can log in with only a user ID.
+2. **Access control list**: turn on **Allow retrieving user list**, so the `apply-brand-color` tutorial can show users to invite. The `integrate-with-existing-app` tutorial doesn't need this.
+
+Select **Save** in each section.
+
+A user who has been issued a token always needs it, so log in with a user ID that has none.
+
+> **Warning**: With these settings, anyone who has your application ID can log in as any user who has no token, and can list your users. Don't use them in production. Select **Deny login**, turn off **Allow retrieving user list**, and authenticate users with a token.
+
 ## Build with Claude Code or Codex
 
 The [Sendbird Client Plugin](https://tools.docs.sendbird.com/plugins/client) is Sendbird's official plugin for Claude Code and Codex. It adds Sendbird Chat, UIKit, and Calls (1-to-1 voice and video calls) to iOS, Android, React, and React Native apps, writing code from Sendbird documentation and the Sendbird SDK installed in your project. Its source is at [sendbird/sendbird-client-plugin](https://github.com/sendbird/sendbird-client-plugin).
