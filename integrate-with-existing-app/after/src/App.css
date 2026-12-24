@@ -36,7 +36,7 @@ button:hover {
 
 .login-form {
   width: 320px;
-  height: 120px;
+  min-height: 180px;
   background-color: rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   display: flex;
@@ -44,6 +44,10 @@ button:hover {
   align-items: center;
   justify-content: center;
   padding: 12px;
+}
+
+.login-error {
+  color: #ff8a80;
 }
 
 .app-container {

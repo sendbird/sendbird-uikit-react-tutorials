@@ -7,30 +7,28 @@ Each folder contains the source code for the tutorial at the specific stage. The
 - [apply-brand-color](https://sendbird.com/docs/chat/uikit/v3/react/tutorial/apply-brand-color)
 - [integrate-with-existing-app](https://sendbird.com/docs/chat/uikit/v3/react/tutorial/integrate-with-existing-app)
 
-## Allow the tutorials to connect
-For security, new Sendbird applications turn off two things by default: logging in without an access token, and retrieving the user list. The `apply-brand-color` tutorial needs both, and the `integrate-with-existing-app` tutorial needs only the first one. Turn them on only in a **test application**.
-
-In the [Sendbird Dashboard](https://dashboard.sendbird.com), select your application, go to **Settings > Application > Security**, and change:
-
-1. **Access token permission**: select **Read & Write**, so the tutorials can log in with only a user ID.
-2. **Access control list**: turn on **Allow retrieving user list**, so the `apply-brand-color` tutorial can show users to invite. The `integrate-with-existing-app` tutorial doesn't need this.
-
-Select **Save** in each section.
-
-Or use the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart) 0.7.0 or later, which requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x). In `sendbird setup`, select your **test application** and save it as the default, because the next commands change that application. For the `integrate-with-existing-app` tutorial, skip the `sdk-acl` command.
+## Create test users and access tokens
+The tutorials log in with a user ID and an access token. Use the [Sendbird CLI](https://tools.docs.sendbird.com/readme/quickstart) 0.7.0 or later, which requires Node.js 22.23.4+ (22.x) or 24.22.1+ (24.x), to create three test users with an access token. In `sendbird setup`, select the application you use for the tutorials and save it as the default.
 
 ```bash
 npm install -g @sendbird/cli@latest
 sendbird setup
-sendbird app auth-policy set --guest-user-policy 0 --yes
-sendbird app sdk-acl set --allow-user-list-from-sdk true --yes
+sendbird chat user create --user-id sample-user-1 --nickname "Sample User 1" --profile-url "" --issue-access-token true --secret-output ~/sample-user-1.json --yes
+sendbird chat user create --user-id sample-user-2 --nickname "Sample User 2" --profile-url "" --issue-access-token true --secret-output ~/sample-user-2.json --yes
+sendbird chat user create --user-id sample-user-3 --nickname "Sample User 3" --profile-url "" --issue-access-token true --secret-output ~/sample-user-3.json --yes
 ```
 
-To turn them off again, run the last two commands with `--guest-user-policy 2` and `--allow-user-list-from-sdk false`.
+Each command saves the user to a new file in your home directory. Open the file, and use the `access_token` value to log in.
 
-A user who has been issued a token always needs it, so log in with a user ID that has none.
+The `apply-brand-color` tutorial shows the users in `TEST_USERS` in `src/const.ts` when you create a channel or invite members. If you create users with other IDs, change `TEST_USERS` to match.
 
-> **Warning**: With these settings, anyone who has your application ID can log in as any user who has no token, and can list your users. Don't use them in production. Select **Deny login**, turn off **Allow retrieving user list**, and authenticate users with a token.
+To get a token for an existing user, run the following command. It replaces the user's current token. The output file must not exist yet, so use a new file name each time.
+
+```bash
+sendbird chat user token issue --id USER_ID --secret-output ~/USER_ID-token.json --yes
+```
+
+The tutorials keep the access token only in memory, so enter it again each time you reload the page or open another tutorial. Don't put an access token in source code, `.env` files, or URLs.
 
 ## Build with Claude Code or Codex
 
