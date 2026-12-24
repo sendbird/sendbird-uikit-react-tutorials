@@ -15,13 +15,24 @@ const orderDetails = {
 
 const App = () => {
   const [userId, setUserId] = useState('');
+  const [accessToken, setAccessToken] = useState(''); // Kept only in memory. Don't save it in code or browser storage
+  const [loginError, setLoginError] = useState('');
   const [showLogin, setShowLogin] = useState(true);
   const [showChat, setShowChat] = useState(false); // State to toggle the visibility of the chat
   const [channelUrl, setChannelUrl] = useState(''); // State to store the channel URL
 
   const handleLogin = (e: any) => {
     e.preventDefault();
-    if (userId.trim()) setShowLogin(false);
+    if (!userId.trim() || !accessToken.trim()) return;
+    setLoginError('');
+    setShowLogin(false);
+  };
+
+  // Returns to the login form when UIKit can't connect, for example because the access token is wrong.
+  const handleConnectionFailed = (error?: { message?: string }) => {
+    setLoginError(error?.message || 'Failed to log in.');
+    setAccessToken('');
+    setShowLogin(true);
   };
 
   const handleCreateChannel = (url: string) => {
@@ -32,8 +43,11 @@ const App = () => {
   const renderLoginForm = () => {
     return (
       <form className={'login-form'} onSubmit={handleLogin}>
-        <input type="text" placeholder="Enter your user ID" value={userId} onChange={(e) => setUserId(e.target.value)}/>
+        <input type="text" placeholder="Enter your user ID" value={userId} onChange={(e) => setUserId(e.target.value)} required/>
+        <input type="password" placeholder="Enter your access token" aria-label="Access token" autoComplete="off" value={accessToken}
+               onChange={(e) => setAccessToken(e.target.value)} required/>
         <button type="submit">Login</button>
+        {loginError && <p role="alert" className={'login-error'}>{loginError}</p>}
       </form>
     );
   };
@@ -42,12 +56,17 @@ const App = () => {
     const APP_ID = 'YOUR_APP_ID'; // TODO Replace 'YOUR_APP_ID' with the actual Sendbird application ID
     return (
       <div className="app-container">
-        <SendbirdProvider appId={APP_ID} userId={userId}>
+        <SendbirdProvider
+          appId={APP_ID}
+          userId={userId.trim()}
+          accessToken={accessToken.trim()}
+          eventHandlers={{connection: {onFailed: handleConnectionFailed}}}
+        >
           <OrderStatus orderDetails={orderDetails}>
             {showChat ? (
               <button onClick={() => setShowChat(false)}>{'Close'}</button>
             ) : (
-              <ChatButton userId={userId} deliveryPersonId={orderDetails.deliveryPersonId}
+              <ChatButton userId={userId.trim()} deliveryPersonId={orderDetails.deliveryPersonId}
                           onCreateChannel={handleCreateChannel}/>
             )}
           </OrderStatus>
